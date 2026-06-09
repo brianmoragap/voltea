@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Voltea — Agencia Digital</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..900&family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@100..800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0035c5',
+        'electric': '#0047ff',
+        'surface': '#f9f9f9',
+        'ink': '#1a1c1c',
+        'muted': '#747688',
+        'ghost': 'rgba(249,249,249,0.06)',
+      }
+    }
+  }
+}
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+
+  /* Fonts shorthand */
+  .f-grotesk { font-family: 'Hanken Grotesk', sans-serif; }
+  .f-inter   { font-family: 'Inter', sans-serif; }
+  .f-mono    { font-family: 'JetBrains Mono', monospace; }
+
+  /* Custom cursor */
+  @media (pointer: fine) {
+    body { cursor: none; }
+    a, button { cursor: none; }
+  }
+  #cur-dot {
+    width: 8px; height: 8px;
+    background: #0047ff; border-radius: 50%;
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width .25s, height .25s, background .25s;
+  }
+  #cur-ring {
+    width: 38px; height: 38px;
+    border: 1.5px solid rgba(0,71,255,.45); border-radius: 50%;
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: width .3s, height .3s, border-color .3s;
+  }
+  #cur-dot.expand  { width: 14px; height: 14px; }
+  #cur-ring.expand { width: 54px; height: 54px; border-color: rgba(0,71,255,.8); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: #1a1c1c; }
+  ::-webkit-scrollbar-thumb { background: #0047ff; }
+  ::selection { background: #0047ff; color: #fff; }
+
+  /* Navbar */
+  #nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 64px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    transition: background .5s ease, border-color .5s ease, padding .4s ease;
+  }
+  #nav.solid { background: #1a1c1c; border-color: rgba(255,255,255,.1); padding-top: 14px; padding-bottom: 14px; }
+  @media (max-width: 768px) { #nav { padding: 16px 20px; } }
+
+  .nav-link {
+    position: relative;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: rgba(249,249,249,.55);
+    transition: color .3s;
+  }
+  .nav-link::after {
+    content: ''; position: absolute; bottom: -3px; left: 0;
+    width: 0; height: 1px; background: #0047ff;
+    transition: width .35s cubic-bezier(.16,1,.3,1);
+  }
+  .nav-link:hover { color: #f9f9f9; }
+  .nav-link:hover::after { width: 100%; }
+
+  /* Mobile overlay menu */
+  #mob-menu {
+    position: fixed; inset: 0; background: #1a1c1c; z-index: 200;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 20px;
+    transform: translateX(100%);
+    transition: transform .55s cubic-bezier(.16,1,.3,1);
+  }
+  #mob-menu.open { transform: translateX(0); }
+
+  /* Hero title fluid */
+  .hero-title {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: clamp(60px, 11.5vw, 148px);
+    font-weight: 800;
+    line-height: .92;
+    letter-spacing: -.04em;
+    text-transform: uppercase;
+    color: #f9f9f9;
+  }
+  .hero-title.ghost {
+    -webkit-text-stroke: 1.5px rgba(249,249,249,.22);
+    color: transparent;
+  }
+
+  /* Typewriter cursor */
+  .tw-cursor {
+    display: inline;
+    color: #0047ff !important;
+    -webkit-text-stroke: 0 !important;
+    animation: tw-blink .65s step-start infinite;
+  }
+  @keyframes tw-blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+  }
+
+  /* Section title */
+  .sec-title {
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: clamp(38px, 6.5vw, 84px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.035em;
+    text-transform: uppercase;
+  }
+
+  /* Grid texture */
+  .grid-tex {
+    background-image:
+      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  /* Marquee */
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee-track { animation: marquee 28s linear infinite; display: flex; white-space: nowrap; align-items: center; }
+  .marquee-track:hover { animation-play-state: paused; }
+
+  /* Reveal */
+  .reveal {
+    opacity: 0; transform: translateY(36px);
+    transition: opacity .85s cubic-bezier(.16,1,.3,1), transform .85s cubic-bezier(.16,1,.3,1);
+  }
+  .reveal.in { opacity: 1; transform: none; }
+  .d1 { transition-delay: .1s; } .d2 { transition-delay: .2s; }
+  .d3 { transition-delay: .3s; } .d4 { transition-delay: .4s; }
+
+  /* Service card hover */
+  .srv-card { transition: background .4s cubic-bezier(.16,1,.3,1); }
+  .srv-card:hover { background: #1a1c1c; }
+  .srv-card:hover .srv-num  { color: #0047ff; }
+  .srv-card:hover .srv-h    { color: #f9f9f9; }
+  .srv-card:hover .srv-p    { color: rgba(249,249,249,.5); }
+  .srv-card:hover .srv-tag  { border-color: rgba(249,249,249,.15); color: rgba(249,249,249,.5); }
+  .srv-card:hover .srv-arr  { color: #0047ff; transform: rotate(-45deg) translate(2px,-2px); }
+  .srv-num, .srv-h, .srv-p, .srv-tag, .srv-arr { transition: color .4s, transform .35s, border-color .4s; }
+
+  /* Work card */
+  .work-img { transition: transform .85s cubic-bezier(.16,1,.3,1), filter .6s; filter: grayscale(1); }
+  .work-card:hover .work-img { transform: scale(1.06); filter: grayscale(0); }
+
+  /* Testimonial */
+  .testi-card { transition: transform .35s ease, box-shadow .35s ease; }
+  .testi-card:hover { transform: translateY(-5px); box-shadow: 6px 6px 0 0 #0047ff; }
+
+  /* Process rows */
+  .proc-row { transition: background .3s; }
+  .proc-row:hover { background: rgba(0,71,255,.04); }
+  .proc-row:hover .proc-arr { color: #0047ff; transform: rotate(-45deg) translate(3px,-3px); }
+  .proc-arr { transition: color .35s, transform .35s; }
+
+  /* CTA btn */
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #0047ff; color: #fff;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    padding: 18px 36px;
+    border: 1.5px solid #0047ff;
+    transition: background .3s, color .3s;
+  }
+  .cta-btn:hover { background: transparent; color: #0047ff; }
+
+  .ghost-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: rgba(249,249,249,.8);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
+    padding: 18px 36px;
+    border: 1.5px solid rgba(249,249,249,.25);
+    transition: background .3s, color .3s, border-color .3s;
+  }
+  .ghost-btn:hover { background: rgba(249,249,249,.07); border-color: rgba(249,249,249,.5); color: #f9f9f9; }
+
+  /* Pulse dot */
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #0047ff;
+    animation: pulse-anim 2s ease-in-out infinite;
+  }
+  @keyframes pulse-anim {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .5; transform: scale(.8); }
+  }
+
+  /* Outline text for CTA */
+  .text-outline-blue {
+    -webkit-text-stroke: 2px #0047ff;
+    color: transparent;
+  }
+
+  /* Remove default focus ring from logo wrappers and canvases */
+  #logo-nav-wrap, #logo-mob-wrap, #logo-foot-wrap { outline: none; }
+  #logo-nav-wrap:focus, #logo-nav-wrap:focus-visible,
+  #logo-mob-wrap:focus, #logo-mob-wrap:focus-visible { outline: none; }
+  canvas { outline: none !important; border: 0 !important; }
+</style>
+</head>
+<body class="bg-surface text-ink overflow-x-hidden f-inter">
+
+<!-- Custom cursor (desktop only) -->
+<div id="cur-dot" class="hidden md:block"></div>
+<div id="cur-ring" class="hidden md:block"></div>
+
+<!-- Mobile Menu Overlay -->
+<div id="mob-menu">
+  <div class="flex justify-between items-center">
+    <span id="logo-mob-wrap" style="line-height:0;display:inline-flex;align-items:center;"></span>
+    <button id="mob-close" class="text-white p-2">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+  <nav class="flex flex-col gap-4 mt-8">
+    <a href="#servicios" class="mob-link f-grotesk font-bold text-white border-b border-white/10 pb-4" style="font-size:clamp(32px,8vw,48px);line-height:1;">Servicios</a>
+    <a href="#trabajo"   class="mob-link f-grotesk font-bold text-white border-b border-white/10 pb-4" style="font-size:clamp(32px,8vw,48px);line-height:1;">Trabajo</a>
+    <a href="#proceso"   class="mob-link f-grotesk font-bold text-white border-b border-white/10 pb-4" style="font-size:clamp(32px,8vw,48px);line-height:1;">Proceso</a>
+    <a href="#contacto"  class="mob-link f-grotesk font-bold text-white" style="font-size:clamp(32px,8vw,48px);line-height:1;">Contacto</a>
+  </nav>
+  <div class="mt-auto pt-8 border-t border-white/10">
+    <p class="f-mono text-muted mb-2" style="font-size:10px;letter-spacing:.15em;text-transform:uppercase;">Disponibilidad</p>
+    <div class="flex items-center gap-2">
+      <div class="pulse-dot"></div>
+      <span class="f-mono font-bold text-electric" style="font-size:13px;">Slots Abiertos — Jul '26</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<header id="nav">
+  <a href="#" id="logo-nav-wrap" style="line-height:0;display:flex;align-items:center;"></a>
+
+  <!-- Desktop links -->
+  <nav class="hidden md:flex items-center gap-8">
+    <a href="#servicios" class="nav-link">01 / Servicios</a>
+    <a href="#trabajo"   class="nav-link">02 / Trabajo</a>
+    <a href="#proceso"   class="nav-link">03 / Proceso</a>
+    <a href="#contacto"  class="nav-link">04 / Contacto</a>
+  </nav>
+
+  <div class="flex items-center gap-4">
+    <div class="hidden md:flex items-center gap-2">
+      <div class="pulse-dot" style="width:6px;height:6px;"></div>
+      <span class="f-mono text-white/40" style="font-size:10px;letter-spacing:.12em;">JUL '26</span>
+    </div>
+    <a href="#contacto" class="hidden md:block border border-white/25 text-white/80 hover:bg-electric hover:border-electric hover:text-white transition-all duration-300 px-5 py-2.5 f-mono" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;">Agendar Llamada</a>
+    <button id="mob-open" class="md:hidden text-white p-1"><span class="material-symbols-outlined">menu</span></button>
+  </div>
+</header>
+
+<!-- ─── HERO ─────────────────────────────────────────────────── -->
+<section class="min-h-screen bg-ink grid-tex relative flex flex-col justify-end pb-16 md:pb-20 overflow-hidden">
+  <!-- Blue glow -->
+  <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 60% 50% at 75% 15%, rgba(0,71,255,.12), transparent);"></div>
+
+  <!-- Floating card — desktop -->
+  <div class="absolute top-28 right-16 hidden md:flex flex-col border border-white/12 bg-white/4 backdrop-blur-sm p-5 w-56 z-10" style="background:rgba(255,255,255,.04);">
+    <div class="flex justify-between items-center mb-4">
+      <span class="f-mono text-muted" style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;">Status</span>
+      <div class="pulse-dot" style="width:6px;height:6px;"></div>
+    </div>
+    <div class="overflow-hidden w-full aspect-square mb-3">
+      <img alt="Client preview" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAA0nAGtQ_ixcqAxceBYDoPa-GTt1iSJW30xKrS4_Rr-SK_T-L6ZuB1FihdS9mLQlI5irPm2Are6q7lrE6Gxuum2riQlMRQmkhDyu4Bjyu4NEIqQkX6prc0UV7GqnqdWuhUwb4hHeKtRybys8_O5eOXHLG-Fy3qSMlDct6yMXBU4JphsRKTw5Q-9MauABuuxQc8NQ5ptc6xlLh3coQU3jLUMuGb_x4GRDsCc_dxZP8f-QIvBZZDXJx2gLheVZMulS2mrsIEg4K0KtXA"/>
+    </div>
+    <div class="border-t border-white/10 pt-3 flex justify-between items-center">
+      <span class="f-mono text-muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;">Slots</span>
+      <span class="f-mono font-bold text-electric" style="font-size:11px;">Abiertos</span>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="px-5 md:px-16 relative z-10">
+    <!-- Label -->
+    <div class="flex items-center gap-3 mb-8 reveal">
+      <span class="w-8 h-px bg-electric"></span>
+      <span class="f-mono text-muted" style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;">Agencia Digital — Est. 2020</span>
+    </div>
+
+    <!-- Big type -->
+    <h1>
+      <span class="hero-title block" id="tw-1"></span>
+      <span class="hero-title ghost block" id="tw-2"></span>
+      <span class="hero-title block" id="tw-3"></span>
+    </h1>
+
+    <!-- Sub row -->
+    <div class="mt-12 md:mt-14 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 reveal d2">
+      <p class="f-inter text-white/50 max-w-xs" style="font-size:15px;line-height:1.7;">
+        Marketing, Apps, E-Commerce e Integraciones que convierten visitantes en clientes y negocios en marcas.
+      </p>
+      <div class="flex items-center gap-4 flex-wrap">
+        <a href="#trabajo" class="cta-btn">Ver Trabajo <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></a>
+        <a href="#contacto" class="ghost-btn">Hablemos</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll hint -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 opacity-30 animate-bounce">
+    <span class="f-mono text-white" style="font-size:9px;letter-spacing:.2em;">SCROLL</span>
+    <span class="material-symbols-outlined text-white" style="font-size:16px;">keyboard_arrow_down</span>
+  </div>
+</section>
+
+<!-- ─── MARQUEE ──────────────────────────────────────────────── -->
+<div class="border-y border-white/10 py-5 overflow-hidden bg-ink">
+  <div class="marquee-track gap-10">
+    <span class="f-grotesk font-bold text-white uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;">Marketing Digital</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+    <span class="f-grotesk font-bold uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;-webkit-text-stroke:1px rgba(249,249,249,.3);color:transparent;">Diseño de Apps</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+    <span class="f-grotesk font-bold text-white uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;">E-Commerce</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+    <span class="f-grotesk font-bold uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;-webkit-text-stroke:1px rgba(249,249,249,.3);color:transparent;">Integraciones</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+    <span class="f-grotesk font-bold text-white uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;">SEO & SEM</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+    <span class="f-grotesk font-bold uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;-webkit-text-stroke:1px rgba(249,249,249,.3);color:transparent;">Branding Digital</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+    <!-- duplicate -->
+    <span class="f-grotesk font-bold text-white uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;">Marketing Digital</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+    <span class="f-grotesk font-bold uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;-webkit-text-stroke:1px rgba(249,249,249,.3);color:transparent;">Diseño de Apps</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+    <span class="f-grotesk font-bold text-white uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;">E-Commerce</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+    <span class="f-grotesk font-bold uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;-webkit-text-stroke:1px rgba(249,249,249,.3);color:transparent;">Integraciones</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+    <span class="f-grotesk font-bold text-white uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;">SEO & SEM</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+    <span class="f-grotesk font-bold uppercase" style="font-size:clamp(22px,4vw,44px);white-space:nowrap;-webkit-text-stroke:1px rgba(249,249,249,.3);color:transparent;">Branding Digital</span>
+    <span class="material-symbols-outlined text-electric" style="font-size:18px;flex-shrink:0;">star</span>
+  </div>
+</div>
+
+<!-- ─── MANIFESTO ────────────────────────────────────────────── -->
+<div id="manifesto-wrap">
+  <section id="manifesto-sticky" class="sticky top-0 min-h-screen flex items-center px-5 md:px-16 bg-surface border-b border-ink/8">
+    <div class="max-w-5xl py-20 md:py-28">
+      <p id="manifesto-p" class="f-grotesk font-bold leading-[1.15]" style="font-size:clamp(28px,4.5vw,56px);letter-spacing:-.025em;"></p>
+    </div>
+  </section>
+</div>
+
+<!-- ─── STATS ────────────────────────────────────────────────── -->
+<section class="py-20 md:py-28 px-5 md:px-16 bg-ink border-b border-white/8">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-12 md:gap-0 md:divide-x md:divide-white/10">
+    <div class="text-center md:px-8 reveal">
+      <div class="f-grotesk font-black text-white" style="font-size:clamp(52px,8vw,96px);line-height:1;letter-spacing:-.04em;">
+        <span class="counter" data-target="50">0</span>+
+      </div>
+      <p class="f-mono text-muted mt-2" style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;">Proyectos Entregados</p>
+    </div>
+    <div class="text-center md:px-8 reveal d1">
+      <div class="f-grotesk font-black text-white" style="font-size:clamp(52px,8vw,96px);line-height:1;letter-spacing:-.04em;">
+        <span class="counter" data-target="30">0</span>+
+      </div>
+      <p class="f-mono text-muted mt-2" style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;">Clientes Activos</p>
+    </div>
+    <div class="text-center md:px-8 reveal d2">
+      <div class="f-grotesk font-black text-white" style="font-size:clamp(52px,8vw,96px);line-height:1;letter-spacing:-.04em;">
+        <span class="counter" data-target="98">0</span>%
+      </div>
+      <p class="f-mono text-muted mt-2" style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;">Retención</p>
+    </div>
+    <div class="text-center md:px-8 reveal d3">
+      <div class="f-grotesk font-black text-white" style="font-size:clamp(52px,8vw,96px);line-height:1;letter-spacing:-.04em;">
+        <span class="counter" data-target="4">0</span>x
+      </div>
+      <p class="f-mono text-muted mt-2" style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;">ROI Promedio</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SERVICES ─────────────────────────────────────────────── -->
+<section id="servicios" class="py-24 md:py-36 px-5 md:px-16 bg-surface">
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-14 gap-3 reveal">
+    <h2 class="sec-title text-ink">SERVICIOS</h2>
+    <a href="#contacto" class="nav-link text-electric" style="color:#0047ff;">Solicitar Propuesta →</a>
+  </div>
+
+  <!-- 2×2 grid with 1px gap acting as border -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-ink/10">
+    <!-- 01 -->
+    <div class="srv-card bg-surface p-8 md:p-12 group cursor-pointer reveal">
+      <div class="flex justify-between items-start mb-8">
+        <span class="srv-num f-grotesk font-black text-electric/25" style="font-size:68px;line-height:1;letter-spacing:-.04em;">01</span>
+        <span class="srv-arr material-symbols-outlined text-ink/20" style="font-size:24px;">arrow_outward</span>
+      </div>
+      <h3 class="srv-h f-grotesk font-bold text-ink mb-3 uppercase" style="font-size:26px;letter-spacing:-.02em;">Marketing Digital</h3>
+      <p class="srv-p f-inter text-ink/55 mb-7" style="font-size:14px;line-height:1.7;">Estrategias data-driven que llevan tu marca al siguiente nivel. SEO, SEM, Social Media y Content Marketing con resultados medibles.</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">SEO</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">SEM</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">Social Media</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">Analytics</span>
+      </div>
+    </div>
+
+    <!-- 02 -->
+    <div class="srv-card bg-surface p-8 md:p-12 group cursor-pointer reveal d1">
+      <div class="flex justify-between items-start mb-8">
+        <span class="srv-num f-grotesk font-black text-electric/25" style="font-size:68px;line-height:1;letter-spacing:-.04em;">02</span>
+        <span class="srv-arr material-symbols-outlined text-ink/20" style="font-size:24px;">arrow_outward</span>
+      </div>
+      <h3 class="srv-h f-grotesk font-bold text-ink mb-3 uppercase" style="font-size:26px;letter-spacing:-.02em;">Diseño de Apps</h3>
+      <p class="srv-p f-inter text-ink/55 mb-7" style="font-size:14px;line-height:1.7;">UX/UI de alta precisión para apps web y móviles. Diseñamos interfaces que convierten usuarios en compradores habituales.</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">UX/UI</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">Mobile</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">Web App</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">Prototipo</span>
+      </div>
+    </div>
+
+    <!-- 03 -->
+    <div class="srv-card bg-surface p-8 md:p-12 group cursor-pointer reveal d2">
+      <div class="flex justify-between items-start mb-8">
+        <span class="srv-num f-grotesk font-black text-electric/25" style="font-size:68px;line-height:1;letter-spacing:-.04em;">03</span>
+        <span class="srv-arr material-symbols-outlined text-ink/20" style="font-size:24px;">arrow_outward</span>
+      </div>
+      <h3 class="srv-h f-grotesk font-bold text-ink mb-3 uppercase" style="font-size:26px;letter-spacing:-.02em;">E-Commerce</h3>
+      <p class="srv-p f-inter text-ink/55 mb-7" style="font-size:14px;line-height:1.7;">Tiendas online de alto rendimiento que maximizan conversiones. Desde Shopify hasta soluciones custom, construimos tu canal de ventas.</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">Shopify</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">WooCommerce</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">Pasarelas</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">CRO</span>
+      </div>
+    </div>
+
+    <!-- 04 -->
+    <div class="srv-card bg-surface p-8 md:p-12 group cursor-pointer reveal d3">
+      <div class="flex justify-between items-start mb-8">
+        <span class="srv-num f-grotesk font-black text-electric/25" style="font-size:68px;line-height:1;letter-spacing:-.04em;">04</span>
+        <span class="srv-arr material-symbols-outlined text-ink/20" style="font-size:24px;">arrow_outward</span>
+      </div>
+      <h3 class="srv-h f-grotesk font-bold text-ink mb-3 uppercase" style="font-size:26px;letter-spacing:-.02em;">Integraciones</h3>
+      <p class="srv-p f-inter text-ink/55 mb-7" style="font-size:14px;line-height:1.7;">Conectamos tus sistemas para que trabajen en armonía. APIs, automatizaciones, CRM y herramientas que escalan con tu negocio.</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">APIs</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">Automatización</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">CRM</span>
+        <span class="srv-tag f-mono border border-ink/15 px-3 py-1 text-ink/50" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">Zapier</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PROCESS ───────────────────────────────────────────────── -->
+<section id="proceso" class="py-24 md:py-36 px-5 md:px-16 bg-white border-t border-ink/8">
+  <div class="mb-14 reveal">
+    <div class="flex items-center gap-3 mb-4">
+      <span class="w-8 h-px bg-electric"></span>
+      <span class="f-mono text-muted" style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;">Nuestro Proceso</span>
+    </div>
+    <h2 class="sec-title text-ink">CÓMO<br/>TRABAJAMOS</h2>
+  </div>
+
+  <div>
+    <div class="proc-row grid grid-cols-12 gap-4 border-t border-ink/8 py-10 px-4 -mx-4 cursor-default reveal">
+      <div class="col-span-1 flex items-start pt-1">
+        <span class="f-mono text-electric/50 font-bold" style="font-size:12px;letter-spacing:.08em;">01</span>
+      </div>
+      <div class="col-span-3 md:col-span-2">
+        <h3 class="f-grotesk font-bold text-ink uppercase" style="font-size:clamp(20px,3vw,30px);letter-spacing:-.02em;">Mapear</h3>
+      </div>
+      <div class="col-span-8 md:col-span-8">
+        <p class="f-inter text-ink/55" style="font-size:15px;line-height:1.7;">Investigamos tu mercado, competidores y audiencia. Definimos objetivos, arquitectura de información y estrategia de crecimiento. No movemos un píxel sin entender el terreno.</p>
+      </div>
+      <div class="hidden md:flex col-span-1 justify-end items-center">
+        <span class="proc-arr material-symbols-outlined text-ink/20" style="font-size:28px;">arrow_outward</span>
+      </div>
+    </div>
+
+    <div class="proc-row grid grid-cols-12 gap-4 border-t border-ink/8 py-10 px-4 -mx-4 cursor-default reveal d1">
+      <div class="col-span-1 flex items-start pt-1">
+        <span class="f-mono text-electric/50 font-bold" style="font-size:12px;letter-spacing:.08em;">02</span>
+      </div>
+      <div class="col-span-3 md:col-span-2">
+        <h3 class="f-grotesk font-bold text-ink uppercase" style="font-size:clamp(20px,3vw,30px);letter-spacing:-.02em;">Crear</h3>
+      </div>
+      <div class="col-span-8 md:col-span-8">
+        <p class="f-inter text-ink/55" style="font-size:15px;line-height:1.7;">Diseño de precisión e ingeniería sin compromisos. Cada elemento está pensado para convertir. Iteramos rápido, testeamos constantemente y construimos con intención brutal.</p>
+      </div>
+      <div class="hidden md:flex col-span-1 justify-end items-center">
+        <span class="proc-arr material-symbols-outlined text-ink/20" style="font-size:28px;">arrow_outward</span>
+      </div>
+    </div>
+
+    <div class="proc-row grid grid-cols-12 gap-4 border-t border-b border-ink/8 py-10 px-4 -mx-4 cursor-default reveal d2">
+      <div class="col-span-1 flex items-start pt-1">
+        <span class="f-mono text-electric/50 font-bold" style="font-size:12px;letter-spacing:.08em;">03</span>
+      </div>
+      <div class="col-span-3 md:col-span-2">
+        <h3 class="f-grotesk font-bold text-ink uppercase" style="font-size:clamp(20px,3vw,30px);letter-spacing:-.02em;">Lanzar</h3>
+      </div>
+      <div class="col-span-8 md:col-span-8">
+        <p class="f-inter text-ink/55" style="font-size:15px;line-height:1.7;">Deployment estratégico y escalado dinámico. Monitoreamos métricas clave post-lanzamiento, optimizamos en tiempo real y seguimos a tu lado mientras creces.</p>
+      </div>
+      <div class="hidden md:flex col-span-1 justify-end items-center">
+        <span class="proc-arr material-symbols-outlined text-ink/20" style="font-size:28px;">arrow_outward</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── WORK ──────────────────────────────────────────────────── -->
+<section id="trabajo" class="py-24 md:py-36 px-5 md:px-16 bg-ink">
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-14 gap-3 reveal">
+    <h2 class="sec-title text-white">TRABAJO<br/>SELECTO</h2>
+    <div class="flex flex-col gap-1">
+      <span class="f-mono text-muted" style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;">Proyectos Recientes</span>
+      <a href="#contacto" class="nav-link text-electric" style="color:#0047ff;">Ver Todos →</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+    <!-- Big card -->
+    <div class="work-card md:col-span-7 cursor-pointer reveal group">
+      <div class="w-full overflow-hidden" style="aspect-ratio:4/3;">
+        <img alt="Noir Collection" class="work-img w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDK2QeYQfZnmnJDCHcNut18-BUCgJMUfEVdTv51W56SoKIEqGDTsALmAvCcsNQtOpJrisDSnNOcWFcfWfkWy1yRCvQ9nLD6TzMT9sNhVevHuCP_2awNfmTqAuxkL8481iQ5iGgnOk_NaeNJ0j_h7MCx7dEYQ_cNTtCZtQIFgAoeZz6PVNqnlVlIHquEN8nHR3RYaJE_-KiAiyanxOES14ajav_WrFTiIf_1XVrX7xyFlYDZfTLHnh3RO51v7cymyrmBEJfVA6f78g5G"/>
+      </div>
+      <div class="mt-4 border-b border-white/15 pb-4 flex justify-between items-end">
+        <div>
+          <h3 class="f-grotesk font-bold text-white uppercase" style="font-size:22px;letter-spacing:-.02em;">NOIR COLLECTION</h3>
+          <p class="f-mono text-muted mt-1" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">E-Commerce + Branding</p>
+        </div>
+        <span class="f-mono font-bold text-electric" style="font-size:12px;">2024</span>
+      </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="md:col-span-5 flex flex-col gap-6">
+      <div class="work-card cursor-pointer reveal d1 group">
+        <div class="w-full overflow-hidden aspect-square">
+          <img alt="System Reboot" class="work-img w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAA0nAGtQ_ixcqAxceBYDoPa-GTt1iSJW30xKrS4_Rr-SK_T-L6ZuB1FihdS9mLQlI5irPm2Are6q7lrE6Gxuum2riQlMRQmkhDyu4Bjyu4NEIqQkX6prc0UV7GqnqdWuhUwb4hHeKtRybys8_O5eOXHLG-Fy3qSMlDct6yMXBU4JphsRKTw5Q-9MauABuuxQc8NQ5ptc6xlLh3coQU3jLUMuGb_x4GRDsCc_dxZP8f-QIvBZZDXJx2gLheVZMulS2mrsIEg4K0KtXA"/>
+        </div>
+        <div class="mt-3 border-b border-white/15 pb-3 flex justify-between items-end">
+          <div>
+            <h3 class="f-grotesk font-bold text-white uppercase" style="font-size:18px;letter-spacing:-.02em;">SYSTEM REBOOT</h3>
+            <p class="f-mono text-muted mt-1" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">App Design + Integración</p>
+          </div>
+          <span class="f-mono font-bold text-electric" style="font-size:11px;">2023</span>
+        </div>
+      </div>
+
+      <!-- Availability card -->
+      <div class="border border-white/12 p-8 reveal d2 flex flex-col justify-between" style="min-height:180px;">
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <div class="pulse-dot" style="width:6px;height:6px;"></div>
+            <span class="f-mono text-muted" style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;">Disponibilidad</span>
+          </div>
+          <p class="f-grotesk font-bold text-white" style="font-size:clamp(18px,2.5vw,24px);line-height:1.3;">Slots abiertos<br/>para Julio 2026</p>
+        </div>
+        <a href="#contacto" class="mt-6 inline-flex items-center gap-2 text-electric f-mono font-bold hover:gap-4 transition-all duration-300" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;">
+          Comenzar Proyecto <span class="material-symbols-outlined" style="font-size:15px;">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ──────────────────────────────────────────── -->
+<section class="py-24 md:py-36 px-5 md:px-16 bg-surface border-t border-ink/8">
+  <div class="mb-14 reveal">
+    <div class="flex items-center gap-3 mb-4">
+      <span class="w-8 h-px bg-electric"></span>
+      <span class="f-mono text-muted" style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;">Testimonios</span>
+    </div>
+    <h2 class="sec-title text-ink">LO QUE<br/>DICEN</h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div class="testi-card bg-white border border-ink/8 p-8 reveal">
+      <div class="flex gap-0.5 mb-6">
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+      </div>
+      <p class="f-inter text-ink/75 mb-8" style="font-size:15px;line-height:1.75;">"Voltea transformó completamente nuestra presencia digital. Nuestras ventas online crecieron un 340% en 6 meses. Un equipo que realmente entiende el negocio."</p>
+      <div class="flex items-center gap-3 border-t border-ink/8 pt-6">
+        <div class="w-10 h-10 bg-electric flex items-center justify-center f-grotesk font-bold text-white" style="font-size:13px;">AM</div>
+        <div>
+          <p class="f-grotesk font-semibold text-ink" style="font-size:14px;">Ana Martínez</p>
+          <p class="f-mono text-muted" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">CEO, Moda Latina</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card bg-ink border border-white/8 p-8 reveal d1">
+      <div class="flex gap-0.5 mb-6">
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+      </div>
+      <p class="f-inter text-white/70 mb-8" style="font-size:15px;line-height:1.75;">"La app que desarrollaron es exactamente lo que necesitábamos. Intuitiva, rápida y con integración perfecta a nuestro CRM. Resultado: 60% menos tiempo operativo."</p>
+      <div class="flex items-center gap-3 border-t border-white/10 pt-6">
+        <div class="w-10 h-10 bg-primary flex items-center justify-center f-grotesk font-bold text-white" style="font-size:13px;">CR</div>
+        <div>
+          <p class="f-grotesk font-semibold text-white" style="font-size:14px;">Carlos Rodríguez</p>
+          <p class="f-mono text-muted" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">CTO, TechFlow</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card bg-white border border-ink/8 p-8 reveal d2">
+      <div class="flex gap-0.5 mb-6">
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+        <span class="material-symbols-outlined text-electric" style="font-size:14px;font-variation-settings:'FILL' 1;">star</span>
+      </div>
+      <p class="f-inter text-ink/75 mb-8" style="font-size:15px;line-height:1.75;">"Nuestro e-commerce pasó de 0 a $50K mensuales en 4 meses con Voltea. No solo construyeron la tienda, construyeron toda la estrategia de adquisición."</p>
+      <div class="flex items-center gap-3 border-t border-ink/8 pt-6">
+        <div class="w-10 h-10 bg-electric flex items-center justify-center f-grotesk font-bold text-white" style="font-size:13px;">SL</div>
+        <div>
+          <p class="f-grotesk font-semibold text-ink" style="font-size:14px;">Sofía López</p>
+          <p class="f-mono text-muted" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;">Fundadora, Verde Tienda</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ───────────────────────────────────────────────────── -->
+<section id="contacto" class="py-24 md:py-36 px-5 md:px-16 bg-ink grid-tex relative overflow-hidden">
+  <div class="absolute bottom-0 left-0 w-96 h-96 opacity-10 pointer-events-none" style="background: radial-gradient(ellipse at 0% 100%, #0047ff, transparent 70%);"></div>
+
+  <div class="max-w-3xl mx-auto text-center relative z-10">
+    <div class="flex items-center justify-center gap-3 mb-8 reveal">
+      <span class="w-8 h-px bg-electric"></span>
+      <span class="f-mono text-muted" style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;">Empecemos</span>
+      <span class="w-8 h-px bg-electric"></span>
+    </div>
+
+    <h2 class="f-grotesk font-black text-white reveal d1" style="font-size:clamp(44px,9vw,110px);line-height:.95;letter-spacing:-.04em;text-transform:uppercase;">
+      ¿LISTO PARA<br/><span style="-webkit-text-stroke:2px #0047ff;color:transparent;">VOLTEAR</span><br/>TU NEGOCIO?
+    </h2>
+
+    <p class="f-inter text-white/45 mt-8 mb-12 mx-auto max-w-sm reveal d2" style="font-size:15px;line-height:1.7;">Cuéntanos sobre tu proyecto. Respondemos en menos de 24 h y los primeros 30 min de consultoría son gratis.</p>
+
+    <form class="flex flex-col md:flex-row max-w-md mx-auto border border-white/18 reveal d3">
+      <input type="email" placeholder="tu@email.com"
+        class="flex-1 bg-transparent text-white px-6 py-5 border-b md:border-b-0 md:border-r border-white/18 focus:outline-none focus:border-electric transition-colors placeholder-white/25 f-mono"
+        style="font-size:13px;"/>
+      <button type="submit"
+        class="bg-electric text-white px-7 py-5 hover:bg-white hover:text-ink transition-all duration-300 flex items-center justify-center gap-2 f-mono font-bold"
+        style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;">
+        ENVIAR <span class="material-symbols-outlined" style="font-size:15px;">arrow_forward</span>
+      </button>
+    </form>
+
+    <div class="mt-10 flex justify-center gap-8 reveal d4">
+      <a href="#" class="f-mono text-white/30 hover:text-electric transition-colors nav-link" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;">Instagram</a>
+      <a href="#" class="f-mono text-white/30 hover:text-electric transition-colors nav-link" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;">LinkedIn</a>
+      <a href="#" class="f-mono text-white/30 hover:text-electric transition-colors nav-link" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;">WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────────────────── -->
+<footer class="bg-ink border-t border-white/10 px-5 md:px-16 py-16">
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-6 mb-16">
+    <div class="md:col-span-5">
+      <div id="logo-foot-wrap" style="line-height:0;margin-bottom:2px;"></div>
+      <p class="f-inter text-white/35 mt-6 max-w-xs" style="font-size:14px;line-height:1.6;">Agencia digital especializada en marketing, diseño de apps, e-commerce e integraciones.</p>
+      <div class="flex items-center gap-2 mt-6">
+        <div class="pulse-dot" style="width:6px;height:6px;"></div>
+        <span class="f-mono text-muted" style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;">Slots disponibles — Jul '26</span>
+      </div>
+    </div>
+
+    <div class="md:col-span-3 md:col-start-7">
+      <p class="f-mono text-white/25 mb-5" style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;">Servicios</p>
+      <nav class="flex flex-col gap-3">
+        <a href="#servicios" class="f-inter text-white/55 hover:text-white transition-colors nav-link" style="font-size:15px;">Marketing Digital</a>
+        <a href="#servicios" class="f-inter text-white/55 hover:text-white transition-colors nav-link" style="font-size:15px;">Diseño de Apps</a>
+        <a href="#servicios" class="f-inter text-white/55 hover:text-white transition-colors nav-link" style="font-size:15px;">E-Commerce</a>
+        <a href="#servicios" class="f-inter text-white/55 hover:text-white transition-colors nav-link" style="font-size:15px;">Integraciones</a>
+      </nav>
+    </div>
+
+    <div class="md:col-span-2">
+      <p class="f-mono text-white/25 mb-5" style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;">Compañía</p>
+      <nav class="flex flex-col gap-3">
+        <a href="#proceso" class="f-inter text-white/55 hover:text-white transition-colors nav-link" style="font-size:15px;">Proceso</a>
+        <a href="#trabajo" class="f-inter text-white/55 hover:text-white transition-colors nav-link" style="font-size:15px;">Portfolio</a>
+        <a href="#contacto" class="f-inter text-white/55 hover:text-white transition-colors nav-link" style="font-size:15px;">Contacto</a>
+        <a href="#" class="f-inter text-white/55 hover:text-white transition-colors nav-link" style="font-size:15px;">Blog</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <p class="f-mono text-muted" style="font-size:11px;letter-spacing:.06em;">&copy; 2026 Voltea. Todos los derechos reservados. Built for the bold.</p>
+    <div class="flex gap-6">
+      <a href="#" class="f-mono text-white/25 hover:text-white transition-colors" style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;">Privacidad</a>
+      <a href="#" class="f-mono text-white/25 hover:text-white transition-colors" style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;">Términos</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ─── SCRIPTS ────────────────────────────────────────────────── -->
+<script>
+(function () {
+  // ── Dot-matrix logo — pixel maps definidos a mano, 5×7 por letra
+  // Garantiza simetría perfecta sin depender de font rendering
+  const GLYPHS = {
+    'V': [[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,0,1,0],[0,1,0,1,0],[0,0,1,0,0]],
+    'O': [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
+    'L': [[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,1]],
+    'T': [[1,1,1,1,1],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]],
+    'E': [[1,1,1,1,1],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,0],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,1]],
+    'A': [[0,0,1,0,0],[0,1,0,1,0],[0,1,0,1,0],[1,0,0,0,1],[1,1,1,1,1],[1,0,0,0,1],[1,0,0,0,1]],
+  };
+
+  function dotMatrixLogo(text, wrap, {
+    r = 2, gap = 0.8,
+    bg = '#c5ff00', fill = '#0047ff', bgDot = 'rgba(0,71,255,0.07)'
+  } = {}) {
+    const G_W = 5, G_H = 7, G_GAP = 1, PAD = 1;
+    const chars = text.toUpperCase().split('').filter(c => GLYPHS[c]);
+    const totalCols = PAD*2 + chars.length*G_W + (chars.length-1)*G_GAP;
+    const totalRows = PAD*2 + G_H;
+
+    const grid = Array.from({length: totalRows}, () => new Uint8Array(totalCols));
+    chars.forEach((ch, i) => {
+      GLYPHS[ch].forEach((row, ri) => {
+        row.forEach((px, ci) => {
+          if (px) grid[PAD + ri][PAD + i*(G_W + G_GAP) + ci] = 1;
+        });
+      });
+    });
+
+    const cell = r * 2 + gap;
+    const dpr  = window.devicePixelRatio || 1;
+    const cv   = document.createElement('canvas');
+    cv.width   = Math.round(totalCols * cell * dpr);
+    cv.height  = Math.round(totalRows * cell * dpr);
+    cv.style.cssText = `width:${totalCols*cell}px;height:${totalRows*cell}px;display:block;outline:none;border:0;user-select:none;`;
+    cv.tabIndex = -1;
+
+    const ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, totalCols * cell, totalRows * cell);
+
+    for (let row = 0; row < totalRows; row++) {
+      for (let col = 0; col < totalCols; col++) {
+        ctx.beginPath();
+        ctx.arc(col * cell + cell/2, row * cell + cell/2, r, 0, Math.PI * 2);
+        ctx.fillStyle = grid[row][col] ? fill : bgDot;
+        ctx.fill();
+      }
+    }
+
+    wrap.innerHTML = '';
+    wrap.appendChild(cv);
+  }
+
+  function initLogos() {
+    const text   = 'VOLTEA';
+    const common = { bg: '#0047ff', fill: '#fff', bgDot: 'rgba(0,71,255,0.07)' };
+    const navWrap  = document.getElementById('logo-nav-wrap');
+    const mobWrap  = document.getElementById('logo-mob-wrap');
+    const footWrap = document.getElementById('logo-foot-wrap');
+    if (navWrap)  dotMatrixLogo(text, navWrap,  { ...common, r: 2,   gap: 0.8 });
+    if (mobWrap)  dotMatrixLogo(text, mobWrap,  { ...common, r: 3.5, gap: 1.2 });
+    if (footWrap) dotMatrixLogo(text, footWrap, { ...common, r: 5,   gap: 1.8 });
+  }
+
+  initLogos();
+
+  // ── Typewriter hero
+  (function () {
+    const lines = [
+      { id: 'tw-1', text: 'VOLTEA',      ms: 80 },
+      { id: 'tw-2', text: 'TU REALIDAD', ms: 65 },
+      { id: 'tw-3', text: 'DIGITAL',     ms: 75 },
+    ];
+
+    const cursor = document.createElement('span');
+    cursor.className = 'tw-cursor';
+    cursor.textContent = '_';
+
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+
+    async function run() {
+      await wait(350);                          // let page settle
+
+      for (let i = 0; i < lines.length; i++) {
+        const { id, text, ms } = lines[i];
+        const el = document.getElementById(id);
+        if (!el) continue;
+
+        el.appendChild(cursor);                 // cursor appears on this line
+
+        for (const ch of text) {
+          el.insertBefore(document.createTextNode(ch), cursor);
+          await wait(ms + (Math.random() * 18 - 9)); // slight human jitter
+        }
+
+        if (i < lines.length - 1) await wait(280); // pause before next line
+      }
+      // cursor stays blinking at end of DIGITAL
+    }
+
+    run();
+  })();
+
+  // ── Custom cursor
+  const dot  = document.getElementById('cur-dot');
+  const ring = document.getElementById('cur-ring');
+  if (dot && ring) {
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.left = mx+'px'; dot.style.top = my+'px'; });
+    (function loop() { rx += (mx-rx)*.12; ry += (my-ry)*.12; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(loop); })();
+    document.querySelectorAll('a,button').forEach(el => {
+      el.addEventListener('mouseenter', () => { dot.classList.add('expand'); ring.classList.add('expand'); });
+      el.addEventListener('mouseleave', () => { dot.classList.remove('expand'); ring.classList.remove('expand'); });
+    });
+  }
+
+  // ── Navbar solidify on scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('solid', window.scrollY > 60), { passive: true });
+
+  // ── Mobile menu
+  const mobMenu  = document.getElementById('mob-menu');
+  document.getElementById('mob-open')?.addEventListener('click',  () => mobMenu.classList.add('open'));
+  document.getElementById('mob-close')?.addEventListener('click', () => mobMenu.classList.remove('open'));
+  document.querySelectorAll('.mob-link').forEach(l => l.addEventListener('click', () => mobMenu.classList.remove('open')));
+
+  // ── Manifesto scroll-fill
+  (function () {
+    const FULL_TEXT = 'CONSTRUIMOS EXPERIENCIAS DIGITALES DE ALTO IMPACTO. LA INTERSECCIÓN ENTRE ESTRATEGIA EDITORIAL Y EJECUCIÓN BRUTAL QUE CONVIERTE TU NEGOCIO EN UNA MÁQUINA DE CRECIMIENTO.';
+    const wrap = document.getElementById('manifesto-wrap');
+    const p    = document.getElementById('manifesto-p');
+    if (!wrap || !p) return;
+
+    // Build word spans — each word starts dim, scrolls to full ink
+    const words = FULL_TEXT.split(' ');
+    p.innerHTML  = words.map((w, i) =>
+      `<span class="mw" data-i="${i}" style="color:rgba(26,28,28,.13);transition:color .25s ease;">${w}</span>`
+    ).join(' ');
+    const wEls = Array.from(p.querySelectorAll('.mw'));
+    const total = wEls.length;
+
+    function setHeight() {
+      // Wrap height = 1 viewport (for the sticky panel) + scroll budget
+      // Budget: enough scroll to reveal every word at a comfortable pace
+      const budget = Math.max(window.innerHeight * 2, total * 30);
+      wrap.style.height = (window.innerHeight + budget) + 'px';
+      wrap._budget = budget;
+    }
+    setHeight();
+    window.addEventListener('resize', setHeight, { passive: true });
+
+    function update() {
+      const top    = wrap.getBoundingClientRect().top;
+      const scrolled  = Math.max(0, -top);             // px scrolled into wrap
+      const progress  = Math.min(1, scrolled / wrap._budget);
+
+      wEls.forEach((el, i) => {
+        // Each word occupies 1/total of progress range
+        // Smooth: fade from .13 → 1 as progress crosses the word's zone
+        const start = i / total;
+        const end   = (i + 1) / total;
+        const t = Math.max(0, Math.min(1, (progress - start) / (end - start)));
+        const alpha = 0.13 + t * 0.87;
+        el.style.color = `rgba(26,28,28,${alpha.toFixed(3)})`;
+      });
+    }
+
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  })();
+
+  // ── Services stagger entrance (one card at a time from bottom)
+  (function () {
+    const section = document.getElementById('servicios');
+    const cards   = Array.from(document.querySelectorAll('.srv-card'));
+    if (!section || !cards.length) return;
+
+    // Pull cards out of the generic reveal system and set initial hidden state
+    cards.forEach(card => {
+      card.classList.remove('reveal', 'd1', 'd2', 'd3', 'd4');
+      card.style.opacity   = '0';
+      card.style.transform = 'translateY(90px)';
+      card.style.transition = 'opacity .62s cubic-bezier(.16,1,.3,1), transform .62s cubic-bezier(.16,1,.3,1)';
+    });
+
+    let fired = false;
+    const obs = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || fired) return;
+      fired = true;
+      // Stagger: each card starts 500ms after the previous one
+      cards.forEach((card, i) => {
+        setTimeout(() => {
+          card.style.opacity   = '1';
+          card.style.transform = 'translateY(0)';
+        }, i * 500);
+      });
+      obs.disconnect();
+    }, { threshold: 0.15 });
+
+    obs.observe(section);
+  })();
+
+  // ── Scroll reveal
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: '0px 0px -50px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  // ── Counter animation
+  const counterObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target, target = +el.dataset.target;
+      let cur = 0; const step = target / 55;
+      const t = setInterval(() => {
+        cur = Math.min(cur + step, target);
+        el.textContent = Math.floor(cur);
+        if (cur >= target) clearInterval(t);
+      }, 28);
+      counterObs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.counter').forEach(el => counterObs.observe(el));
+
+  // ── Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href');
+      if (id === '#') return;
+      const target = document.querySelector(id);
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
